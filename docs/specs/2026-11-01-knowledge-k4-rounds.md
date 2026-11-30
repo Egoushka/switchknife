@@ -1,5 +1,7 @@
 # Knowledge K4, research rounds: spec
 
+Status: approved 2026-11-30 (owner: 'make sure all the specs would be implemented'), queued on the board as b-efbdff68, b-a7b7d84e.
+
 Design and reasons: `docs/adr/0005-knowledge-kit.md` (sections "Layer 1: ingest adapters", "Ideas, value hypothesis and the money chain", and the amendment "K4 research rounds"), `docs/adr/0006-k0-stop-on-production-corpus.md`. Status: proposed. Depends on `Switchknife.Facts` 0.1.0, K3 S2 (`IdeaStore`, merged) and K1 S2 (`Keys.UrlCanonicalizer`, not merged). K3 S4, the board, merged in #45, so it no longer blocks the build.
 
 ## Goal

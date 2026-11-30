@@ -1,5 +1,7 @@
 # Facts library: spec
 
+Status: approved 2026-11-30 (owner: 'make sure all the specs would be implemented'), queued on the board as b-829686b2, b-0a69f5c3, b-c486758f.
+
 Design and reasons: `docs/adr/0001-facts-library.md`. Numbers to collect: `docs/benchmarks/facts-library.md`. Status: proposed, waiting on Yehor's approval of this spec and on gate G0.
 
 ## Goal
