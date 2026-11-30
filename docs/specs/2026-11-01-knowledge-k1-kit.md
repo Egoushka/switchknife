@@ -1,5 +1,7 @@
 # Knowledge K1, kit packages and feed-eater on them: spec
 
+Status: approved 2026-11-30 (owner: 'make sure all the specs would be implemented'), queued on the board as b-f47b3449, b-6fe17f8b, b-56d8ad5b.
+
 Design and reasons: `docs/adr/0005-knowledge-kit.md` (sections "Packages", "Layer 1: ingest adapters", "What leaves feed-eater and what stays", the K1 rows of "Acceptance checks and stop conditions"). Status: proposed. Depends on K0 having passed or stopped: it stopped, and the owner accepted the stop on 2026-11-01 (ADR "K0 status").
 
 ## Goal
