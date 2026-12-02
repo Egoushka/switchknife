@@ -7,3 +7,5 @@ permissions:
 jobs:
   agent-checks:
     uses: Egoushka/ci/.github/workflows/agent-checks.yml@v1
+    with:
+      skip-owner-prs: true
