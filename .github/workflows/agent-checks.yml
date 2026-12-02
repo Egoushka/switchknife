@@ -1,20 +1,9 @@
-# Checks the lines a pull request adds: https://github.com/Egoushka/agent-checks
+# Calls the reusable in Egoushka/ci (docs/contract.md).
 name: agent-checks
-on: pull_request
+on:
+  pull_request:
 permissions:
   contents: read
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
 jobs:
   agent-checks:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork || github.event.pull_request.user.type == 'Bot'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 2
-          persist-credentials: false
-      - uses: Egoushka/agent-checks@v0.1.6
+    uses: Egoushka/ci/.github/workflows/agent-checks.yml@v1
