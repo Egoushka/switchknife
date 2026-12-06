@@ -106,6 +106,33 @@ public sealed class SearchTests(PostgresFixture postgres) : IClassFixture<Postgr
         Assert.True(hits.Single(h => h.Fact.Value == "vectorFirst").Score < both.Score);
     }
 
+    /// <summary>switchknife#92: every query word used to be ANDed, so a question matched nothing and hybrid search equalled vector-only.</summary>
+    [Fact]
+    public async Task A_question_matches_a_fact_that_holds_some_of_its_words_and_more_words_rank_higher()
+    {
+        var (db, anna) = await NewAsync(postgres);
+        await using var _ = db;
+        db.At(1);
+        await SeedAsync(
+            db, db.Store, anna, "s",
+            new Spec("alpha beta gamma", 0, null),
+            new Spec("alpha beta", 0, null),
+            new Spec("alpha", 0, null),
+            new Spec("delta", 0, null));
+
+        var hits = await db.Store.SearchAsync("what is alpha, beta; gamma?", default, null, validAt: Harness.Day(1));
+
+        Assert.Equal(["alpha beta gamma", "alpha beta", "alpha"], Names(hits));
+        Assert.Empty(await db.Store.SearchAsync("!!! ?? '&|:*", default, null, validAt: Harness.Day(1)));
+    }
+
+    [Theory]
+    [InlineData("what is the gate?", "what | is | the | gate")]
+    [InlineData("A a B", "a | b")]
+    [InlineData("x'); drop & | !y:*", "x | drop | y")]
+    [InlineData("  ?! ", "")]
+    public void Or_query_keeps_only_words(string text, string expected) => Assert.Equal(expected, FactsStore.OrQuery(text));
+
     [Fact]
     public async Task Text_only_and_vector_only_searches_work()
     {

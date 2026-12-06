@@ -19,14 +19,14 @@ public sealed partial class FactsStore
     private const string TextListSql =
         """
         select id, subject_id, predicate, object_value, text, lower(valid), upper(valid), recorded_at, object_id from facts.facts
-        where namespace = $1 and search @@ plainto_tsquery('simple', $2) and valid @> $3 and recorded_at <= $4 and (retired_at is null or retired_at > $4)
-        order by ts_rank_cd(search, plainto_tsquery('simple', $2)) desc, id limit $5
+        where namespace = $1 and search @@ to_tsquery('simple', $2) and valid @> $3 and recorded_at <= $4 and (retired_at is null or retired_at > $4)
+        order by ts_rank_cd(search, to_tsquery('simple', $2)) desc, id limit $5
         """;
 
     /// <summary>
     /// Facts matching a text, a vector or both, best first. Each given input makes a ranked list of <paramref name="limit"/> times four
     /// candidates, believed at <paramref name="knownAt"/> to be true at <paramref name="validAt"/>: full text
-    /// (<c>plainto_tsquery('simple', …)</c>, ordered by <c>ts_rank_cd</c>) and <see cref="NearestAsync"/>. The lists run at the same
+    /// (any of the words, <c>to_tsquery('simple', 'a | b')</c>, ordered by <c>ts_rank_cd</c>, so a fact with more of the words ranks higher) and <see cref="NearestAsync"/>. The lists run at the same
     /// time and are fused by reciprocal rank: a fact scores the sum of <c>1 / (60 + rank)</c> over the lists that hold it, so one in
     /// both lists beats one that leads a single list. Ties go to the better rank, then the smaller id. A hit says which lists held it.
     /// </summary>
@@ -104,12 +104,42 @@ public sealed partial class FactsStore
         static int Best(SearchHit hit) => Math.Min(hit.TextRank ?? int.MaxValue, hit.VectorRank ?? int.MaxValue);
     }
 
+    /// <summary>
+    /// The words of a question as a <c>to_tsquery</c> OR: <c>"what is the gate"</c> becomes <c>what | is | the | gate</c>. Only letters and
+    /// digits survive, so no operator or quote in the input reaches the query parser. Empty when the text has no word.
+    /// </summary>
+    internal static string OrQuery(string text)
+    {
+        var words = new List<string>();
+        var word = new System.Text.StringBuilder();
+        foreach (var c in text.ToLowerInvariant() + " ")
+        {
+            if (char.IsLetterOrDigit(c))
+            {
+                word.Append(c);
+            }
+            else if (word.Length > 0)
+            {
+                words.Add(word.ToString());
+                word.Clear();
+            }
+        }
+
+        return string.Join(" | ", words.Distinct());
+    }
+
     private async Task<IReadOnlyList<Fact>> TextListAsync(string text, DateTimeOffset valid, DateTimeOffset known, int depth, CancellationToken ct)
     {
+        var query = OrQuery(text);
+        if (query.Length == 0)
+        {
+            return [];
+        }
+
         var command = _data.CreateCommand(TextListSql);
         await using var commandScope = command.ConfigureAwait(false);
         command.Parameters.Add(Text(_namespace));
-        command.Parameters.Add(Text(text));
+        command.Parameters.Add(Text(query));
         command.Parameters.Add(Time(valid));
         command.Parameters.Add(Time(known));
         command.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlTypes.NpgsqlDbType.Integer, Value = depth });
