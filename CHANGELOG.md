@@ -2,6 +2,10 @@
 
 Each package is versioned on its own by a tag `<package>/v<version>`. Entries are per package, newest first.
 
+## Switchknife.Facts 0.2.1 (2026-12-06)
+
+Fix: `TextListAsync` ORs the question's words (`to_tsquery`, ranked by `ts_rank_cd`) instead of ANDing them with `plainto_tsquery`, so a question matches a fact that holds some of its words and more matching words rank higher. Hybrid search no longer collapses to vector-only (ADR 0006). No schema change (#92, #95).
+
 ## Switchknife.Facts.Testing 0.2.0 (2026-11-15)
 
 `GoldScorer` and `GoldRunner`: score an extractor against a gold set (items recalled, fact recall, strict precision, negatives clean, kind and deadline accuracy), with feed-eater's frozen match rule. Spec: [`docs/specs/2026-11-15-facts-goldset.md`](docs/specs/2026-11-15-facts-goldset.md).
