@@ -11,3 +11,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+  - package-ecosystem: dotnet-sdk
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 6 }
+    commit-message: { prefix: build }
