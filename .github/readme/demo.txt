@@ -1,0 +1,14 @@
+$ rm -f /tmp/photo.db
+
+$ dotnet run --project samples/JournalDemo -- /tmp/photo.db --crash || echo "exit $?"
+run  fetch   attempt 1
+     fetch   -> fetch-ok
+run  resize  attempt 1
+     killed mid-step
+exit 137
+$ dotnet run --project samples/JournalDemo -- /tmp/photo.db
+skip fetch   done in attempt 1, recorded result "fetch-ok"
+run  resize  attempt 2, resumed: the last attempt never finished
+     resize  -> resize-ok
+run  upload  attempt 1
+     upload  -> upload-ok
