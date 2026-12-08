@@ -1,0 +1,21 @@
+# README system (Egoushka/ci readme-kit): the banner, the promise line and the demo are drawn from this file.
+name = "switchknife"
+promise = "Small .NET libraries for services that run on their own: a step journal that survives a crash, bi-temporal facts, safe URL fetching, polling and test kits. Each does one job and works with Native AOT."
+kind = "library"
+tags = ["C# / .NET 10", "NuGet", "Native AOT", "MIT"]
+
+[demo]
+title = "Switchknife.Journal: a job killed mid-step, then run again (samples/JournalDemo)"
+cols = 72
+
+[[demo.step]]
+cmd = "rm -f /tmp/photo.db"
+
+[[demo.step]]
+cmd = "dotnet run --project samples/JournalDemo -- /tmp/photo.db --crash || echo \"exit $?\""
+
+[[demo.step]]
+cmd = "dotnet run --project samples/JournalDemo -- /tmp/photo.db"
+
+[quickstart]
+image = "mcr.microsoft.com/dotnet/sdk:10.0"
