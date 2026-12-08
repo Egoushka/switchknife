@@ -38,9 +38,9 @@ dotnet run -- journal.db --crash || echo "exit $?"
 dotnet run -- journal.db
 ```
 
-The second run prints `resumed: the last attempt never finished` for `resize`. Every other package installs the same
-way, `dotnet add package Switchknife.<Name>`; the [user guide](https://hrabovskyi.online/projects/switchknife/docs/)
-has a page for each.
+The second run prints `resumed: the last attempt never finished` for `resize`. Every package on NuGet installs the same
+way, `dotnet add package Switchknife.<Name>`; the [user guide](docs/guide/index.md) has a
+page for each.
 
 ## What it does
 
@@ -85,7 +85,7 @@ scripts/aot-smoke.sh
 
 ## Docs
 
-[User guide](https://hrabovskyi.online/projects/switchknife/docs/) (sources in [docs/guide](docs/guide/index.md)) ·
+[User guide](docs/guide/index.md) ·
 [Decisions](docs/adr) · Facts benchmarks: [plan](docs/benchmarks/facts-library.md) and [harness](bench/Switchknife.Facts.Bench) ·
 [Changelog](CHANGELOG.md)
 
