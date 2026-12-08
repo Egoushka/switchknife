@@ -5,7 +5,7 @@
 # adds it to a new console project, builds, loads the package and lists it with `dotnet list package`.
 # Needs the .NET SDK on the machine that the packages target (a library has nothing to install it with).
 # Exit 0 only when every step worked. No published release or package is a failure, not a skip.
-# Optional: GH_TOKEN raises the GitHub API rate limit; it is never required.
+# It reads github.com, raw files and nuget.org only, never the GitHub API, so it needs no token and has no API rate limit.
 set -euo pipefail
 
 repo=Egoushka/switchknife
@@ -28,35 +28,27 @@ export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPE
 
 command -v curl >/dev/null || fail "curl is required on the machine"
 
-auth=()
-[ -z "${GH_TOKEN:-}" ] || auth=(-H "Authorization: Bearer $GH_TOKEN")
-
-api() { # api URL OUTFILE: prints the HTTP code
-  curl -sS -o "$2" -w '%{http_code}' ${auth[@]+"${auth[@]}"} -H 'Accept: application/vnd.github+json' "$1" \
-    || fail "could not reach the GitHub API"
-}
-
 echo "== latest release of $repo"
-code=$(api "https://api.github.com/repos/$repo/releases/latest" "$work/latest.json")
-case "$code" in
-  200) ;;
-  404) fail "$repo has no published release yet; there is nothing to install" ;;
-  403 | 429) fail "GitHub API rate limit (HTTP $code); set GH_TOKEN and retry" ;;
-  *) fail "GitHub API answered HTTP $code" ;;
+# github.com/<repo>/releases/latest redirects to the tag page of the latest release (and to the releases list when there
+# is none). It is not the API, so it has no per-address rate limit that a shared machine can exhaust.
+final=$(curl -sSL -o /dev/null -w '%{url_effective}' "https://github.com/$repo/releases/latest") \
+  || fail "could not reach github.com"
+case "$final" in
+  */releases/tag/*) tag=${final##*/releases/tag/} ;;
+  *) fail "$repo has no published release yet; there is nothing to install" ;;
 esac
-tag=$(sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p' "$work/latest.json" | head -n 1)
-[ -n "$tag" ] || fail "the latest release has no tag_name"
+tag=${tag//%2F//}
 prefix=${tag%%/v*}
 version=${tag#*/v}
 [ "$prefix" != "$tag" ] && [ -n "$version" ] || fail "release tag '$tag' is not <package>/v<version>"
 echo "latest: $tag"
 
-# the package is the src directory whose name, lowercased with dots and dashes dropped, is switchknife + the tag prefix
+# the package is the project in the solution file whose name, lowercased with dots and dashes dropped, is switchknife + the tag prefix
 want=switchknife$(printf '%s' "$prefix" | tr -d '.\-')
-code=$(api "https://api.github.com/repos/$repo/contents/src?ref=$tag" "$work/src.json")
-[ "$code" = 200 ] || fail "could not list the packages at $tag (HTTP $code)"
+curl -fsSL -o "$work/solution.slnx" "https://raw.githubusercontent.com/$repo/$tag/Switchknife.slnx" \
+  || fail "could not read the solution file at $tag"
 package=
-for name in $(grep -oE '"name": *"Switchknife[A-Za-z.]*"' "$work/src.json" | sed 's/.*"\(Switchknife[A-Za-z.]*\)"/\1/'); do
+for name in $(grep -oE 'Path="src/Switchknife[A-Za-z.]*/' "$work/solution.slnx" | sed 's|Path="src/\(.*\)/|\1|'); do
   lower=$(printf '%s' "$name" | tr 'A-Z' 'a-z' | tr -d '.')
   if [ "$lower" = "$want" ]; then package=$name; break; fi
 done
