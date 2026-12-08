@@ -230,7 +230,7 @@ public sealed class ExtractedIngestTests(PostgresFixture postgres) : IClassFixtu
         var explanation = await db.Store.ExplainAsync(kyiv.Id);
         var source = Assert.Single(explanation!.Sources);
         Assert.Equal("moved to Kyiv", source.Quote);
-        Assert.Equal(["l1", "l2"], JsonDocument.Parse(source.LocatorJson).RootElement.GetProperty("evidence").EnumerateArray().Select(e => e.GetString()));
+        Assert.Equal(["l1", "l2"], JsonElement.Parse(source.LocatorJson).GetProperty("evidence").EnumerateArray().Select(e => e.GetString()));
 
         Assert.Equal(3L, await db.CountAsync("entities"));
         var carolId = await Scalar<Guid>(db, "select id from facts.entities where name = 'CAROL'");
