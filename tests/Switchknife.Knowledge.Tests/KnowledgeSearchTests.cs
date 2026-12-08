@@ -43,7 +43,7 @@ public sealed class KnowledgeSearchTests : IAsyncLifetime
         var textSearch = await new FactsStore(data, "prior-art").SearchAsync(Question, default, "none");
         var hits = await new KnowledgeSearch(data, ["prior-art"]).SearchAsync(Question);
 
-        Assert.Contains(textSearch, hit => hit.Fact.Text!.StartsWith("Adds random delay"));
+        Assert.Contains(textSearch, hit => hit.Fact.Text!.StartsWith("Adds random delay", StringComparison.Ordinal));
         Assert.Equal("Jitter", hits[0].Name);
     }
 
