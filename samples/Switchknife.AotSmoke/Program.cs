@@ -243,7 +243,10 @@ static async Task<string?> HostingAsync()
     builder.Services.AddHostedService(_ => poller);
     using var host = builder.Build();
     await host.StartAsync();
-    var recovered = await Task.WhenAny(poller.Recovered.Task, Task.Delay(TimeSpan.FromSeconds(10))) == poller.Recovered.Task;
+    using var waitCts = new CancellationTokenSource();
+    // derive: failure bound only; success is the poller's own Recovered signal, the delay never decides it
+    var recovered = await Task.WhenAny(poller.Recovered.Task, Task.Delay(TimeSpan.FromSeconds(10), waitCts.Token)) == poller.Recovered.Task;
+    await waitCts.CancelAsync();
     var stopping = host.Services.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping.IsCancellationRequested;
     await host.StopAsync();
     var logged = log.Lines.Any(l => l.StartsWith("flaky poll failed (1 in a row)", StringComparison.Ordinal));

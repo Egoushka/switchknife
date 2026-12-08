@@ -7,10 +7,12 @@ using Switchknife.Facts.Bench;
 //        [--episode-size 5] [--vector-dims 0] [--vector-noise 1.0] [--oversample 40] [--seed 1] [--fresh] [--gate]    (the database name must contain "bench")
 //        --gate also exits 3 when a run exceeds the ADR's latency or size thresholds (Gates.Adr), naming each on stderr
 // score: Switchknife.Facts.Bench score --gold gold.jsonl --pred pred.jsonl
+// recall: Switchknife.Facts.Bench recall --connection <string> --banks world=world.json,personal=personal.json --fixture questions.json [--fresh] [--json] [--min N]
+//         loads a memory bank into a Facts namespace and scores text search on a recall questions fixture (top 3, all keywords)
 // label: Switchknife.Facts.Bench label <verb> [options]    (builds the G0 labelled set; LabelCommand.Usage lists the verbs)
-if (args.Length == 0 || args[0] is not ("run" or "score" or "label"))
+if (args.Length == 0 || args[0] is not ("run" or "score" or "label" or "recall"))
 {
-    Console.Error.WriteLine("usage: run --connection <string> [options] | score --gold <file> --pred <file> | label <verb> [options]");
+    Console.Error.WriteLine("usage: run --connection <string> [options] | score --gold <file> --pred <file> | label <verb> [options] | recall --connection <string> --banks world=world.json,personal=personal.json --fixture <questions.json> [--fresh] [--json] [--min N]");
     return 2;
 }
 
@@ -40,6 +42,11 @@ if (!database.Contains("bench", StringComparison.OrdinalIgnoreCase))
 {
     Console.Error.WriteLine($"Refusing to run against database '{database}': the run replaces the facts schema, so its name must contain 'bench'.");
     return 2;
+}
+
+if (args[0] == "recall")
+{
+    return await RecallCommand.RunAsync(connection, Required("banks").Split(',').Select(pair => pair.Split('=', 2)).ToDictionary(p => p[0], p => p[1]), Required("fixture"), options.ContainsKey("fresh"), options.ContainsKey("json"), options.ContainsKey("min") ? Int("min", 0) : null).ConfigureAwait(false);
 }
 
 await using var data = NpgsqlDataSource.Create(connection);

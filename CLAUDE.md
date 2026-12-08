@@ -1,6 +1,6 @@
 # CLAUDE.md — switchknife
 
-Public MIT repository of small .NET 10 libraries, one package per folder under `src/`. Consumers: chargehand (public) and the owner's other services.
+Public MIT repository of small .NET 11 libraries, one package per folder under `src/`. Consumers: chargehand (public) and the owner's other services.
 
 ## Commands
 

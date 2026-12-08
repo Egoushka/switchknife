@@ -82,7 +82,7 @@ public sealed class ExplainTests(PostgresFixture postgres) : IClassFixture<Postg
             {
                 Assert.Equal("bench", s.SourceKind);
                 Assert.Contains(s.SourceRef, refs);
-                Assert.Equal(JsonValueKind.Object, JsonDocument.Parse(s.LocatorJson).RootElement.ValueKind);
+                Assert.Equal(JsonValueKind.Object, JsonElement.Parse(s.LocatorJson).ValueKind);
             });
         }
     }
@@ -103,7 +103,7 @@ public sealed class ExplainTests(PostgresFixture postgres) : IClassFixture<Postg
         Assert.NotNull(explanation);
         var source = Assert.Single(explanation.Sources);
         Assert.Equal(("note", "note-7", "hash-7", "moved to Kyiv"), (source.SourceKind, source.SourceRef, source.ContentHash, source.Quote));
-        Assert.Equal(4, JsonDocument.Parse(source.LocatorJson).RootElement.GetProperty("line").GetInt32());
+        Assert.Equal(4, JsonElement.Parse(source.LocatorJson).GetProperty("line").GetInt32());
         Assert.Equal((occurred, Harness.Day(3), EpisodeTrust.Owner), (source.OccurredAt, source.RecordedAt, source.Trust));
         Assert.Equal("Kyiv", explanation.Version.Fact.Value);
     }
