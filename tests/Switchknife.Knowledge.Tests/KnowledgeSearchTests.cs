@@ -40,8 +40,10 @@ public sealed class KnowledgeSearchTests : IAsyncLifetime
         await SeedAsync(data, "prior-art", "tool", "Bulkhead", "Isolates pools so one slow dependency cannot drain every thread.");
         const string Question = "How do we stop many clients from retrying a failing service at the same moment, causing a thundering herd?";
 
+        var textSearch = await new FactsStore(data, "prior-art").SearchAsync(Question, default, "none");
         var hits = await new KnowledgeSearch(data, ["prior-art"]).SearchAsync(Question);
 
+        Assert.Contains(textSearch, hit => hit.Fact.Text!.StartsWith("Adds random delay"));
         Assert.Equal("Jitter", hits[0].Name);
     }
 
