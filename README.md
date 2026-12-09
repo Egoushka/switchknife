@@ -23,10 +23,46 @@ AOT sample that CI publishes and runs. A package graduates from 0.x once two pro
 
 <sub>A real run of <a href="samples/JournalDemo">samples/JournalDemo</a> against Switchknife.Journal 0.2.0 from NuGet: killed in the middle of <code>resize</code>, the second run skips <code>fetch</code>, resumes <code>resize</code> as attempt 2 and finishes.</sub>
 
+## Install
+
+You need the .NET 10 SDK (`dotnet --version`). Every package installs the same way, `dotnet add package
+Switchknife.<Name>`; see [What it does](#what-it-does) for which name to use and whether it is on NuGet yet.
+
+```sh
+dotnet add package Switchknife.Journal
+```
+
+[`examples/Journal`](examples/Journal) is the first run, five lines: open a journal, run one step, print whether it
+had already run.
+
+```csharp
+using Switchknife.Journal;
+
+await using var journal = await StepJournal.OpenAsync("example.db");
+await journal.RunAsync("demo", "greet", (step, _) =>
+{
+    Console.WriteLine(step.Resumed ? "resumed: the last run never finished" : "hello from switchknife");
+    return Task.CompletedTask;
+});
+```
+
+```sh
+dotnet new console -o journal-example
+cd journal-example
+dotnet add package Switchknife.Journal
+cp ../switchknife/examples/Journal/Program.cs .
+dotnet run
+```
+
+[`.github/outsider.sh`](.github/outsider.sh) runs exactly this, in a fresh `HOME` with nothing else installed, on a
+schedule and after every release, so this stays true for someone who has never touched this repository. Not working?
+See [Help and feedback](#help-and-feedback).
+
 ## Quickstart
 
-You need the .NET 10 SDK. This makes a console app, adds Switchknife.Journal from NuGet, takes the demo's
-`Program.cs`, kills it mid-step and runs it again:
+The install above runs one step once. This is the same package doing the thing it is for: a flow that keeps its place
+across a crash. It makes a console app, adds Switchknife.Journal from NuGet, takes the demo's `Program.cs`, kills it
+mid-step and runs it again:
 
 ```sh
 git clone --depth 1 https://github.com/Egoushka/switchknife
@@ -92,7 +128,7 @@ scripts/aot-smoke.sh
 ## Help and feedback
 
 - **Something broke or surprised you:** [open an issue](https://github.com/Egoushka/switchknife/issues/new/choose) and
-  name the package and its version (`dotnet list package`).
+  name the package and its version (`dotnet list package`), your OS, and your .NET runtime (`dotnet --info`).
 - **A security problem:** follow [SECURITY.md](https://github.com/Egoushka/.github/blob/main/SECURITY.md), not a public issue.
 
 ## Licence
