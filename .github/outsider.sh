@@ -35,6 +35,10 @@ if [ -z "$work" ]; then
 fi
 trap 'rm -rf "$work"' EXIT
 
+mkdir -p "$work/home"
+HOME=$work/home
+export HOME
+
 cd "$work"
 dotnet new console -o app -n app >"$work/new.log" 2>&1 || { cat "$work/new.log" >&2; exit 1; }
 cd app
