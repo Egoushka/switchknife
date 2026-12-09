@@ -11,9 +11,28 @@ repo_slug=Egoushka/switchknife
 expect="hello from switchknife"
 
 root=$(cd "$(dirname "$0")/.." && pwd)
+cwd=$(pwd)
 
-work=$(mktemp -d ./outsider-check.XXXXXX)
-work=$(cd "$work" && pwd)
+# A throwaway project must live outside $root (or it would inherit this repo's own global.json SDK pin)
+# and on a filesystem that allows running what it builds (some /tmp mounts are noexec).
+work=""
+for candidate in "${TMPDIR:-}" /tmp "$cwd" "$HOME" "$(dirname "$root")"; do
+    [ -n "$candidate" ] && [ -d "$candidate" ] || continue
+    case "$candidate/" in "$root"/*) continue ;; esac
+    candidate_work=$(mktemp -d "$candidate/outsider-check.XXXXXX" 2>/dev/null) || continue
+    probe="$candidate_work/probe.sh"
+    printf '#!/bin/sh\nexit 0\n' >"$probe"
+    chmod +x "$probe"
+    if "$probe" >/dev/null 2>&1; then
+        work=$candidate_work
+        break
+    fi
+    rm -rf "$candidate_work"
+done
+if [ -z "$work" ]; then
+    echo "error: found nowhere writable and executable, outside this repository, to build a throwaway project (tried \$TMPDIR, /tmp, the current directory, \$HOME, and the directory next to this repository)" >&2
+    exit 1
+fi
 trap 'rm -rf "$work"' EXIT
 
 cd "$work"
