@@ -12,7 +12,8 @@ expect="hello from switchknife"
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 
-work=$(mktemp -d)
+work=$(mktemp -d ./outsider-check.XXXXXX)
+work=$(cd "$work" && pwd)
 trap 'rm -rf "$work"' EXIT
 
 cd "$work"
