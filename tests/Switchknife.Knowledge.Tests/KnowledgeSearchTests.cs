@@ -33,17 +33,17 @@ public sealed class KnowledgeSearchTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task A_sentence_question_finds_an_entity_where_the_AND_search_finds_nothing()
+    public async Task A_sentence_question_finds_the_entity_whose_text_shares_its_words()
     {
         await using var data = await NewAsync();
         await SeedAsync(data, "prior-art", "tool", "Jitter", "Adds random delay to retries so many clients do not retry together.");
         await SeedAsync(data, "prior-art", "tool", "Bulkhead", "Isolates pools so one slow dependency cannot drain every thread.");
         const string Question = "How do we stop many clients from retrying a failing service at the same moment, causing a thundering herd?";
 
-        var andSearch = await new FactsStore(data, "prior-art").SearchAsync(Question, default, "none");
+        var textSearch = await new FactsStore(data, "prior-art").SearchAsync(Question, default, "none");
         var hits = await new KnowledgeSearch(data, ["prior-art"]).SearchAsync(Question);
 
-        Assert.Empty(andSearch);
+        Assert.Contains(textSearch, hit => hit.Fact.Text!.StartsWith("Adds random delay", StringComparison.Ordinal));
         Assert.Equal("Jitter", hits[0].Name);
     }
 
