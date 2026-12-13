@@ -11,6 +11,8 @@ dotnet format --verify-no-changes
 scripts/aot-smoke.sh                   # publishes samples/Switchknife.AotSmoke with Native AOT and runs it
 ```
 
+Dev builds skip the Roslyn analyzers when `DOTNET_FAST_COMPILE=1` (the devbox `dotnet` shim sets it outside CI); `DOTNET_FAST_COMPILE=0 dotnet build` runs them locally. CI always runs them.
+
 ## Rules
 
 - A package has no chargehand or other consumer types in it; it enters here when a second project needs it, or when chargehand needs it and it has nothing chargehand-specific.
