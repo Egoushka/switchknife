@@ -2,6 +2,9 @@
 
   <PropertyGroup>
     <PackageId>Switchknife.Journal</PackageId>
+    <!-- 0.1.0 shipped a net10.0 build; package validation (PKV006) refuses a release that drops it. -->
+    <TargetFramework />
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <MinVerTagPrefix>journal/v</MinVerTagPrefix>
     <Description>A durable step journal on SQLite: each side effect of a flow records its intent before it runs and its result after, so a process that restarts finishes or cleans up what it left. Native AOT compatible.</Description>
     <PackageValidationBaselineVersion>0.1.0</PackageValidationBaselineVersion>
