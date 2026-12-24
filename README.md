@@ -69,6 +69,15 @@ page for each.
 - The Docker engine client, GitHub and GitLab clients, egress proxy, MCP hosting and service defaults named in earlier
   plans are not here yet; a package arrives once its code has proved itself in more than one project.
 
+## Install
+
+A package is on nuget.org once its tag `<package>/v<version>` is released. Add one to a project (net11.0 or later) and check what you got:
+
+```bash
+dotnet add package Switchknife.Journal
+dotnet list package
+```
+
 ## Rules for every package
 
 - Native AOT and trimming: `IsAotCompatible`, no reflection-based JSON, and `scripts/aot-smoke.sh` publishes and runs a sample of each package without the JIT. Exception: a test-support package (`Switchknife.Testing.*`) that depends on a library without AOT support sets `IsAotCompatible` to false and has no sample; its README says so.
