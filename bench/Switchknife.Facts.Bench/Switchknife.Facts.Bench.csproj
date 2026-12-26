@@ -2,6 +2,9 @@
 
   <!-- Not a package: measures the facts library's design (docs/benchmarks/facts-library.md) against PostgreSQL. -->
   <PropertyGroup>
+    <!-- net10.0 as well: the Facts tests build against it. -->
+    <TargetFramework />
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <OutputType>Exe</OutputType>
     <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>

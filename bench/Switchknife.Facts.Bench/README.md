@@ -10,15 +10,15 @@ Measures [`Switchknife.Facts`](../../src/Switchknife.Facts) (design: [`docs/adr/
 
 ```bash
 # mechanics: the database name must contain "bench"; the run replaces the facts schema
-dotnet run -c Release --project bench/Switchknife.Facts.Bench -- run \
+dotnet run -c Release --project bench/Switchknife.Facts.Bench -f net11.0 -- run \
   --connection "Host=localhost;Database=facts_bench;Username=postgres;Password=..." \
   --subjects 2000 --facts 50000 --queries 2000 --episode-size 5 --vector-dims 1024 --fresh --gate
 
 # extraction quality against a labelled set kept outside this repository
-dotnet run -c Release --project bench/Switchknife.Facts.Bench -- score --gold gold.jsonl --pred predicted.jsonl
+dotnet run -c Release --project bench/Switchknife.Facts.Bench -f net11.0 -- score --gold gold.jsonl --pred predicted.jsonl
 
 # drawing the labelled set: import, plant, prompt, draft, edits, pairs, check
-dotnet run -c Release --project bench/Switchknife.Facts.Bench -- label check --episodes episodes.jsonl --gold gold.jsonl
+dotnet run -c Release --project bench/Switchknife.Facts.Bench -f net11.0 -- label check --episodes episodes.jsonl --gold gold.jsonl
 ```
 
 `run` prints one JSON report and exits 1 when any as-of answer disagrees with the oracle. What each field means, the sizes to run, the labelled-set format and the budget table are in [`docs/benchmarks/facts-library.md`](../../docs/benchmarks/facts-library.md).

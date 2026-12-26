@@ -4,7 +4,7 @@ Each package is versioned on its own by a tag `<package>/v<version>`. Entries ar
 
 ## Unreleased: Switchknife.Facts 0.2.2
 
-Builds for net10.0 and net11.0. Carries the 0.2.1 fix below: 0.2.1 never reached nuget.org.
+Builds for net10.0 and net11.0; the net10.0 build depends on Npgsql 10.x, the net11.0 build on Npgsql 11.x. Carries the 0.2.1 fix below: 0.2.1 never reached nuget.org.
 
 ## Switchknife.Facts 0.2.1 (2026-12-06)
 
