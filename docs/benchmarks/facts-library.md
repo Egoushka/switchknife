@@ -14,7 +14,7 @@ Mixing them hides failures: a fast store full of wrong facts passes the first an
 Run (the database name must contain `bench`; the run replaces the `facts` schema):
 
 ```bash
-dotnet run -c Release --project bench/Switchknife.Facts.Bench -- run \
+dotnet run -c Release --project bench/Switchknife.Facts.Bench -f net11.0 -- run \
   --connection "Host=localhost;Database=facts_bench;Username=postgres;Password=..." \
   --subjects 2000 --facts 50000 --queries 2000 --episode-size 5 --vector-dims 1024 --fresh > run.json
 ```
@@ -68,7 +68,7 @@ The targets in the spec (G1 to G4) are guesses taken from chronicle's measuremen
 A second file with the same shape holds a system's predictions. Score one against the other:
 
 ```bash
-dotnet run -c Release --project bench/Switchknife.Facts.Bench -- score --gold gold.jsonl --pred predicted-A.jsonl
+dotnet run -c Release --project bench/Switchknife.Facts.Bench -f net11.0 -- score --gold gold.jsonl --pred predicted-A.jsonl
 ```
 
 The output has `truePositives`, `falsePositives`, `falseNegatives`, `precision`, `recall`, `f1` and `dated` (the share of matched facts whose start day also matches). Matching is exact on subject, predicate and object after trimming and ignoring case, so entity spelling mismatches count as errors; that is deliberate, because entity resolution is part of what is tested. The scorer does not forgive paraphrase; if the predictions are free text, normalise them to triples first with the same prompt for every system.

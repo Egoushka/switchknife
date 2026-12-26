@@ -2,6 +2,10 @@
 
 Each package is versioned on its own by a tag `<package>/v<version>`. Entries are per package, newest first.
 
+## Unreleased: Switchknife.Facts 0.2.2
+
+Builds for net10.0 and net11.0; the net10.0 build depends on Npgsql 10.x, the net11.0 build on Npgsql 11.x. Carries the 0.2.1 fix below: 0.2.1 never reached nuget.org.
+
 ## Switchknife.Facts 0.2.1 (2026-12-06)
 
 Fix: `TextListAsync` ORs the question's words (`to_tsquery`, ranked by `ts_rank_cd`) instead of ANDing them with `plainto_tsquery`, so a question matches a fact that holds some of its words and more matching words rank higher. Hybrid search no longer collapses to vector-only (ADR 0006). No schema change (#92, #95).

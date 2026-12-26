@@ -2,6 +2,10 @@
 
   <PropertyGroup>
     <PackageId>Switchknife.McpGuard</PackageId>
+    <!-- 0.1.0 shipped a net10.0 build; package validation (PKV006) refuses a release that drops it. -->
+    <TargetFramework />
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <PackageValidationBaselineVersion>0.1.0</PackageValidationBaselineVersion>
     <MinVerTagPrefix>mcp-guard/v</MinVerTagPrefix>
     <Description>Guards an MCP endpoint served over streamable HTTP: any Origin header is refused (the DNS-rebinding guard), and a bearer token is required, compared in fixed time, failing closed when none is configured; an optional Host allow-list closes rebinding requests that carry no Origin. Native AOT compatible.</Description>
     <PackageTags>mcp;model-context-protocol;security;bearer;origin;host;dns-rebinding;aspnetcore;aot</PackageTags>

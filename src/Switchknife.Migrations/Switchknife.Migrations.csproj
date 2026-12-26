@@ -2,6 +2,10 @@
 
   <PropertyGroup>
     <PackageId>Switchknife.Migrations</PackageId>
+    <!-- 0.1.0 shipped a net10.0 build; package validation (PKV006) refuses a release that drops it. -->
+    <TargetFramework />
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <PackageValidationBaselineVersion>0.1.0</PackageValidationBaselineVersion>
     <MinVerTagPrefix>migrations/v</MinVerTagPrefix>
     <Description>Applies SQL scripts embedded in an assembly to PostgreSQL with DbUp, once each, in name order, journalled in the database. Creates the database when it is missing, writes DbUp's log to an ILogger, and throws naming the script that failed.</Description>
     <PackageTags>dbup;migrations;postgresql;npgsql;schema</PackageTags>
@@ -10,6 +14,11 @@
   <ItemGroup>
     <PackageReference Include="dbup-postgresql" />
     <PackageReference Include="Npgsql" />
+  </ItemGroup>
+
+  <!-- .NET 11 carries these itself; net10.0 needs the packages. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
   </ItemGroup>
 
 </Project>

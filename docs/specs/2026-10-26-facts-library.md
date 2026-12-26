@@ -30,7 +30,7 @@ These run today. H1 and H2 need Docker; without it, outside CI, they skip (as th
 | H1 | Schema applies and refuses overlap | `dotnet test --project tests/Switchknife.Facts.Tests --filter-method "*cannot_overlap*"` | the test is green: the schema applies to an empty database on PostgreSQL 18, and a second live value for one slot at overlapping times fails with SQLSTATE `23P01` |
 | H2 | Design write path agrees with the oracle | `dotnet test --project tests/Switchknife.Facts.Bench.Tests --filter-method "*every_as_of_query*"` | `AsOfWrong` is 0, `AsOfOverlap` is 0, retired rows exist, vector query returns rows |
 | H3 | Scorer and percentiles | `dotnet test --project tests/Switchknife.Facts.Bench.Tests --filter-class "*HarnessTests"` | green, no Docker needed |
-| H4 | Harness refuses a database not made for it | `dotnet run --project bench/Switchknife.Facts.Bench -- run --connection "Host=x;Database=app"` | exit code 2 and the message names the database |
+| H4 | Harness refuses a database not made for it | `dotnet run --project bench/Switchknife.Facts.Bench -f net11.0 -- run --connection "Host=x;Database=app"` | exit code 2 and the message names the database |
 | H5 | Repository rules | `dotnet build -c Release -warnaserror && dotnet format --verify-no-changes` | exit 0 |
 
 ## Acceptance checks for the library slices
@@ -84,7 +84,7 @@ These use `bench/` (mechanics, synthetic) and the private labelled set (extracti
 
 | ID | Gate | Command | Passes when |
 |---|---|---|---|
-| G0 | Beats doing nothing | `dotnet run --project bench/Switchknife.Facts.Bench -- score --gold gold.jsonl --pred predicted-A.jsonl` and the same for B0, then the as-of question run in the benchmark doc | A's as-of accuracy is at least 10 points above B0's, with at least 25 superseded pairs; both reported with intervals |
+| G0 | Beats doing nothing | `dotnet run --project bench/Switchknife.Facts.Bench -f net11.0 -- score --gold gold.jsonl --pred predicted-A.jsonl` and the same for B0, then the as-of question run in the benchmark doc | A's as-of accuracy is at least 10 points above B0's, with at least 25 superseded pairs; both reported with intervals |
 | G1 | Ingest latency, database only | `run --facts 50000 --subjects 2000` | `ingestPerEpisode.p95` at most 30 ms (target, episode of 5 facts) |
 | G2 | As-of query latency | same run | `asOf.p95` at most 10 ms (target) with 0 wrong answers |
 | G3 | Hybrid search | same run, `--vector-dims 1024` | `nearest.p95` at most 50 ms (target) |

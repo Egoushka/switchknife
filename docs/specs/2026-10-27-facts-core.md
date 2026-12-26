@@ -49,7 +49,7 @@ Thresholds are the spec's targets G1, G2 and G4 (ADR budget), taken as they are;
 | ID | Command | Passes when |
 |---|---|---|
 | G1/G2/G4, small | `dotnet test --project tests/Switchknife.Facts.Bench.Tests --filter-method "*gates_hold_at_5000_facts*"` | on 5,000 facts, latency in the best of three runs (a shared machine is noisy; a wrong answer fails any run): `ingestPerEpisode.p95` at most 30 ms, `asOf.p95` at most 10 ms, `asOfWrong` and `asOfOverlap` 0, `factsBytes` at most 150 MB |
-| G1/G2/G4, target size | `dotnet run -c Release --project bench/Switchknife.Facts.Bench -- run --connection "Host=localhost;Database=facts_bench;..." --subjects 2000 --facts 50000 --queries 2000 --episode-size 5 --fresh --gate` | the same three thresholds at 50,000 facts; exit 3 when any is exceeded (the failing field is named on stderr), 1 when an answer is wrong |
+| G1/G2/G4, target size | `dotnet run -c Release --project bench/Switchknife.Facts.Bench -f net11.0 -- run --connection "Host=localhost;Database=facts_bench;..." --subjects 2000 --facts 50000 --queries 2000 --episode-size 5 --fresh --gate` | the same three thresholds at 50,000 facts; exit 3 when any is exceeded (the failing field is named on stderr), 1 when an answer is wrong |
 | Gate can fail | `dotnet test --project tests/Switchknife.Facts.Bench.Tests --filter-class "*HarnessTests"` | `Gates_report_every_threshold_a_run_exceeds` is green: a report over each limit yields one failure per limit, a report under them yields none |
 
 Numbers from the target-size run go in the pull request. If one exceeds its threshold the ADR's ordered response applies and this slice reports it instead of moving the threshold.

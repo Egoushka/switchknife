@@ -71,7 +71,7 @@ page for each.
 
 ## Install
 
-A package is on nuget.org once its tag `<package>/v<version>` is released. Add one to a project (net11.0 or later) and check what you got:
+A package is on nuget.org once its tag `<package>/v<version>` is released. Add one to a project (net11.0 or later; a package first published for net10.0 still supports it) and check what you got:
 
 ```bash
 dotnet add package Switchknife.Journal
