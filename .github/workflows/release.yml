@@ -3,7 +3,7 @@ name: release
 # A tag <package>/v<version> publishes that one package to nuget.org: journal/v0.1.0 publishes Switchknife.Journal 0.1.0.
 # Publishing uses nuget.org trusted publishing (no stored key): the repository variable NUGET_USER names the nuget.org
 # account whose trusted-publishing policy trusts this workflow, and the release environment waits for the owner's approval.
-# The job then creates the GitHub release for the tag.
+# A second job then creates the GitHub release for the tag; it holds contents: write, has no checkout and asks for no approval.
 
 on:
   push:
@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: release
     permissions:
-      contents: write # the GitHub release for the tag
+      contents: read
       id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -49,12 +49,33 @@ jobs:
       - env:
           NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
         run: dotnet nuget push "$RUNNER_TEMP"/nupkg/*.nupkg --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
-      # Only after nuget.org took the package: github.com/<repo>/releases/latest, which the outsider check reads, follows releases, not tags.
+
+  # Only after nuget.org took the package: github.com/<repo>/releases/latest, which the outsider check reads, follows releases, not tags.
+  release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
       - name: GitHub release for the tag
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
         run: |
+          set -euo pipefail
           gh release view "$TAG" > /dev/null 2>&1 && exit 0
-          pre=(); [[ $TAG == *-* ]] && pre=(--prerelease)
-          gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes "${pre[@]}"
+          name=${TAG%/v*}
+          version=${TAG##*/v} # the package name may hold a hyphen, so only this part says whether it is a prerelease
+          versions=$(gh api --paginate "repos/$GH_REPO/git/matching-refs/tags/$name/v" --jq '.[].ref | sub(".*/v"; "")')
+          flags=()
+          if [[ $version == *-* ]]; then
+            flags+=(--prerelease)
+          else
+            versions=$(grep -v -- - <<< "$versions" || true) # a stable release is compared with the last stable one
+          fi
+          # notes compare with the same package's previous tag; "~" sorts a prerelease before its release
+          previous=$(printf '%s\n' "$versions" "$version" | sed 's/-/~/' | sort -V -u |
+            awk -v this="$(sed 's/-/~/' <<< "$version")" '$0 == this { print last; exit } NF { last = $0 }' | sed 's/~/-/')
+          if [[ -n $previous ]]; then flags+=(--notes-start-tag "$name/v$previous"); fi
+          gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes "${flags[@]}"
