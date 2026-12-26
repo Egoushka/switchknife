@@ -2,6 +2,10 @@
 
   <PropertyGroup>
     <PackageId>Switchknife.Facts.Testing</PackageId>
+    <!-- 0.2.0 shipped a net10.0 build; package validation (PKV006) refuses a release that drops it. -->
+    <TargetFramework />
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <PackageValidationBaselineVersion>0.2.0</PackageValidationBaselineVersion>
     <MinVerTagPrefix>facts-testing/v</MinVerTagPrefix>
     <Description>Test doubles for Switchknife.Facts: a scripted IFactExtractor that replays queued model replies or errors and records each request, so code that extracts facts can be tested without calling a model. No test-framework dependency. Native AOT compatible.</Description>
     <PackageTags>facts;testing;extraction;fake;stub;aot</PackageTags>

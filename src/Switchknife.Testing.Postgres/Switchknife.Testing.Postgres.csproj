@@ -2,6 +2,10 @@
 
   <PropertyGroup>
     <PackageId>Switchknife.Testing.Postgres</PackageId>
+    <!-- 0.1.0 shipped a net10.0 build; package validation (PKV006) refuses a release that drops it. -->
+    <TargetFramework />
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <PackageValidationBaselineVersion>0.1.0</PackageValidationBaselineVersion>
     <MinVerTagPrefix>testing-postgres/v</MinVerTagPrefix>
     <Description>A PostgreSQL server in a Testcontainers container for integration tests: started once per run, optionally migrated by a callback, with a database per test or a truncate of every table between tests. No test-framework dependency.</Description>
     <PackageTags>testing;postgresql;npgsql;testcontainers;integration-tests</PackageTags>
@@ -12,6 +16,11 @@
   <ItemGroup>
     <PackageReference Include="Npgsql" />
     <PackageReference Include="Testcontainers.PostgreSql" />
+  </ItemGroup>
+
+  <!-- .NET 11 carries these itself; net10.0 needs the packages. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
   </ItemGroup>
 
 </Project>

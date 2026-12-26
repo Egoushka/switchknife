@@ -2,12 +2,19 @@
 
   <PropertyGroup>
     <PackageId>Switchknife.Hosting</PackageId>
+    <!-- 0.1.0 shipped a net10.0 build; package validation (PKV006) refuses a release that drops it. -->
+    <TargetFramework />
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <PackageValidationBaselineVersion>0.1.0</PackageValidationBaselineVersion>
     <MinVerTagPrefix>hosting/v</MinVerTagPrefix>
     <Description>A polling BackgroundService that never stops the host: polls on start and then every interval, logs a failed poll and tries again with exponential backoff, reports each outcome to optional hooks whose own failures are logged, and stops cleanly on shutdown. Uses TimeProvider. Native AOT compatible.</Description>
     <PackageTags>hosting;backgroundservice;polling;worker;backoff;timeprovider;aot</PackageTags>
   </PropertyGroup>
 
-  <ItemGroup>
+  <!-- .NET 11 carries these itself; net10.0 needs the packages. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
   </ItemGroup>
 
 </Project>
