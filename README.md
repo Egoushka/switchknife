@@ -82,7 +82,7 @@ dotnet list package
 
 - Native AOT and trimming: `IsAotCompatible`, no reflection-based JSON, and `scripts/aot-smoke.sh` publishes and runs a sample of each package without the JIT. Exception: a test-support package (`Switchknife.Testing.*`) that depends on a library without AOT support sets `IsAotCompatible` to false and has no sample; its README says so.
 - One job per package; its public API stays small and is checked against the last release (package validation).
-- Versioned on its own: a tag `<package>/v<version>` (e.g. `journal/v0.1.0`) releases that package alone. `0.x` until two projects use it.
+- Versioned on its own: a release is one package at the version its tag `<package>/v<version>` names (e.g. `journal/v0.1.0`). `0.x` until two projects use it.
 
 ## Build
 

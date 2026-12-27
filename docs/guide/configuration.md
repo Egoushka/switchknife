@@ -47,7 +47,7 @@ Versions come from git tags only, through MinVer. A project never sets `<Version
 | Testing.Http | `testing-http/v` |
 | Testing.Postgres | `testing-postgres/v` |
 
-Pushing a tag such as `journal/v0.2.0` runs the release workflow, which finds the project whose prefix matches and publishes that package to nuget.org. A project reference resolves another package to its last release, not to a prerelease of untagged commits.
+A tag such as `journal/v0.2.0` on a commit of `main` names a release. Pushing the tag starts nothing: run `gh workflow run release.yml --ref main -f tag=journal/v0.2.0`. The workflow finds the project whose prefix matches and publishes that package to nuget.org, and it refuses a tag whose commit is not on `main`. A project reference resolves another package to its last release, not to a prerelease of untagged commits.
 
 ## Native AOT and trimming
 

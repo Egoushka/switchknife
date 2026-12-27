@@ -1,13 +1,20 @@
 name: release
 
-# A tag <package>/v<version> publishes that one package to nuget.org: journal/v0.1.0 publishes Switchknife.Journal 0.1.0.
-# Publishing uses nuget.org trusted publishing (no stored key): the repository variable NUGET_USER names the nuget.org
-# account whose trusted-publishing policy trusts this workflow, and the release environment waits for the owner's approval.
-# A second job then creates the GitHub release for the tag; it holds contents: write, has no checkout and asks for no approval.
+# `gh workflow run release.yml --ref main -f tag=journal/v0.1.0` publishes Switchknife.Journal 0.1.0 to nuget.org; the tag
+# must already exist. Publishing uses nuget.org trusted publishing (no stored key): the repository variable NUGET_USER
+# names the nuget.org account whose trusted-publishing policy trusts this workflow and the release environment.
+# No person approves a publish. The release environment admits the main branch only, so this file is always main's copy,
+# and the run refuses a tag whose commit is not on main. A tag push starts nothing: it would run the tagged commit's copy
+# of this file, which could drop that check.
+# A second job then creates the GitHub release for the tag; it holds contents: write and has no checkout.
 
 on:
-  push:
-    tags: ["*/v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: an existing tag, <package>/v<version>
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -24,6 +31,14 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      # Before any code from the tag runs. Full ref names, so that no tag or branch can stand in for either side.
+      - name: The tag is on main
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          [[ $TAG =~ ^[A-Za-z0-9.-]+/v[0-9A-Za-z.-]+$ ]] || { echo "not a release tag: $TAG" >&2; exit 1; }
+          git merge-base --is-ancestor "refs/tags/$TAG^{commit}" refs/remotes/origin/main
+          git checkout --detach "refs/tags/$TAG^{commit}"
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
@@ -31,7 +46,7 @@ jobs:
       - name: The tag names a package
         id: package
         env:
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ inputs.tag }}
         run: |
           prefix="${TAG%%/v*}"
           project=$(grep -l "<MinVerTagPrefix>$prefix/v</MinVerTagPrefix>" src/*/*.csproj | head -n 1)
@@ -62,7 +77,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
           gh release view "$TAG" > /dev/null 2>&1 && exit 0
