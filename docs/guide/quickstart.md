@@ -9,7 +9,7 @@ This page installs one package, `Switchknife.Migrations`, runs it against a real
 
 ## Prerequisites
 
-- The .NET SDK 10.0.100 or later. The repository's `global.json` pins `10.0.100` with `rollForward` set to `latestFeature`. Check with `dotnet --version`.
+- The .NET SDK 10.0.100 or later to use a package from nuget.org. To build this repository you need SDK 11: its `global.json` pins `11.0.101` with `rollForward` set to `latestFeature`. Check with `dotnet --version`.
 - For the example below, a PostgreSQL server you can reach with a connection string.
 - For `Switchknife.Testing.Postgres` and the repository's own test suite, a running Docker engine.
 

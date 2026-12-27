@@ -20,8 +20,8 @@ Switchknife has no settings file of its own. Each package is configured in code 
 
 ## SDK and target
 
-- `global.json`: SDK `10.0.100`, `rollForward` `latestFeature`, test runner `Microsoft.Testing.Platform`.
-- `Directory.Build.props`: target framework `net10.0`.
+- `global.json`: SDK `11.0.101`, `rollForward` `latestFeature`, test runner `Microsoft.Testing.Platform`.
+- `Directory.Build.props`: target framework `net11.0`. Packages already published for `net10.0` build for both.
 - Package versions of dependencies live in `Directory.Packages.props`.
 
 ## nuget.config
@@ -30,7 +30,7 @@ The repository's `nuget.config` clears every configured feed and adds only nuget
 
 ## Versioning
 
-Versions come from git tags only, through MinVer. A project never sets `<Version>`. Each project has its own `<MinVerTagPrefix>`, so a tag `<prefix>/v<version>` versions that package alone.
+A package stays `0.x` until two projects use it. Versions come from git tags only, through MinVer. A project never sets `<Version>`. Each project has its own `<MinVerTagPrefix>`, so a tag `<prefix>/v<version>` versions that package alone.
 
 | Package | Tag prefix |
 |---|---|
